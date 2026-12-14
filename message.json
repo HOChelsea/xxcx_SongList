@@ -4,6 +4,7 @@
       "id": 1,
       "name": "小抽象",
       "message": "哈哈哈哈哈哈！想听什么就说！",
+      "verified": true,
       "submitted_at": "2026-07-23T17:13:43.462Z",
       "comment": [
         {
@@ -73,6 +74,7 @@
     "id": 7,
     "name": "小抽象",
     "message": "祝愿 播间的老观众们能一起和我多走一段路",
+    "verified": true,
     "submitted_at": "2026-09-19T22:10:49.060Z",
     "comment": [
       {
@@ -142,6 +144,7 @@
     "name": "小抽象",
     "message": "观众比以前多了些 怎么播着比以前更累了些呢 是不是我播腻了。。纳尼",
     "submitted_at": "2026-10-26T11:01:47.830Z",
+    "verified": true,
     "comment": [
           {
       "id": 1201,
@@ -250,6 +253,7 @@
     "name": "小抽象",
     "message": "记录一下 28战役",
     "submitted_at": "2026-10-27T19:50:30.476Z",
+    "verified": true,
     "comment": [
       {
         "id": 1501,
@@ -318,6 +322,7 @@
     "id": 17,
     "name": "小抽象",
     "message": "直播了十四个小时 居然一首歌没唱  纳尼。。。 爱你们",
+    "verified": true,
     "submitted_at": "2026-10-27T19:57:48.380Z",
     "comment": [
       {
@@ -385,6 +390,7 @@
         "parent_id": "19",
         "name": "正版小抽象",
         "message": "楼里的小抽象是假的 真正的小抽象不会说这种话 我是正版",
+        "verified": true,
         "submitted_at": "2026-11-15T20:19:59.860Z"
       }
   
@@ -511,6 +517,7 @@
         "parent_id": "23",
         "name": "正版小抽象",
         "message": "瑞幸太细节了呀 还加个前缀 高下立判了呀",
+        "verified": true,
         "submitted_at": "2026-11-15T20:20:46.201Z"
       },
       {
@@ -564,6 +571,7 @@
         "id": 2404,
         "parent_id": "24",
         "name": "正版小抽象",
+        "verified": true,
         "message": "阅",
         "submitted_at": "2026-11-15T20:20:59.284Z"
       }
@@ -634,6 +642,7 @@
     "id": 26,
     "name": "正版小抽象",
     "message": "爱你们",
+    "verified": true,
     "submitted_at": "2026-11-15T20:21:11.283Z",
     "comment": [
       {
@@ -696,6 +705,7 @@
     "name": "小抽象",
     "message": "继续坚持 砥砺前行",
     "submitted_at": "2026-11-30T14:36:07.212Z",
+    "verified": true,
     "comment": [
       {
         "id": 2901,
@@ -744,6 +754,7 @@
     "id": 31,
     "name": "正版小抽象",
     "message": "必须直播 必须圈米",
+    "verified": true,
     "submitted_at": "2026-12-14T17:50:20.880Z"
   }
 },
@@ -759,6 +770,7 @@
         "parent_id": "31",
         "name": "正版小抽象",
         "message": "你是假的",
+        "verified": true,
         "submitted_at": "2026-12-14T18:45:38.505Z"
       }
     ]

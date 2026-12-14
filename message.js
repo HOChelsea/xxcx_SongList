@@ -225,6 +225,7 @@ function normalizeMessages(records) {
             message: cMessage,
             submittedAt: cAt,
             timestamp: Number.isNaN(cTs) ? null : cTs,
+            verified: c.verified === true,   // ← 新增
             originalIndex: ci
           };
         })
@@ -233,6 +234,7 @@ function normalizeMessages(records) {
       return {
         id, name, message, submittedAt,
         pinned: submission.pinned === true,
+        verified: submission.verified === true,   // ← 新增
         timestamp: Number.isNaN(timestamp) ? null : timestamp,
         originalIndex: index,
         comments
@@ -293,9 +295,16 @@ function createSubmissionCard(submission) {
 
   const name = document.createElement("p");
   name.className = "message-name";
+  if (submission.verified) name.classList.add("verified");
   name.textContent = submission.name;
 
-  author.appendChild(name);
+  // 名字 + 徽章 包在同一个 span 内，避免被 flex gap 拉开
+  const nameWrap = document.createElement("span");
+  nameWrap.className = "message-name-wrap";
+  nameWrap.appendChild(name);
+  if (submission.verified) nameWrap.appendChild(createVerifiedBadge());
+
+  author.appendChild(nameWrap);
   if (submission.pinned) {
     const pinnedLabel = document.createElement("span");
     pinnedLabel.className = "message-pinned-label";
@@ -332,14 +341,12 @@ function createSubmissionCard(submission) {
     actions.appendChild(commentBtn);
     article.appendChild(actions);
 
-    // 内联评论表单（默认收起）
     const inlineForm = createInlineCommentForm(submission);
     article.appendChild(inlineForm);
 
     commentBtn.addEventListener("click", () => {
       const willOpen = inlineForm.hidden;
 
-      // 同时只允许一个表单展开
       document.querySelectorAll(".inline-comment-form").forEach((f) => {
         if (f !== inlineForm) f.hidden = true;
       });
@@ -372,14 +379,20 @@ function createCommentCard(comment) {
 
   const name = document.createElement("p");
   name.className = "message-name";
+  if (comment.verified) name.classList.add("verified");
   name.textContent = comment.name;
+
+  const nameWrap = document.createElement("span");
+  nameWrap.className = "message-name-wrap";
+  nameWrap.appendChild(name);
+  if (comment.verified) nameWrap.appendChild(createVerifiedBadge());
 
   const time = document.createElement("time");
   time.className = "message-time";
   time.dateTime = comment.submittedAt;
   time.textContent = formatTimestamp(comment.timestamp);
 
-  header.appendChild(name);
+  header.appendChild(nameWrap);
   header.appendChild(time);
 
   const body = document.createElement("p");
@@ -389,6 +402,20 @@ function createCommentCard(comment) {
   article.appendChild(header);
   article.appendChild(body);
   return article;
+}
+
+
+function createVerifiedBadge() {
+  const badge = document.createElement("span");
+  badge.className = "verified-badge";
+  badge.setAttribute("title", "已认证用户");
+  badge.setAttribute("aria-label", "已认证");
+  badge.innerHTML = `
+    <svg viewBox="0 0 24 24" role="img" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+    </svg>
+  `;
+  return badge;
 }
 
 /* ============================================================
