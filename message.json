@@ -770,10 +770,17 @@
         "parent_id": "31",
         "name": "正版小抽象",
         "message": "你是假的",
-        "verified": true,
         "submitted_at": "2026-12-14T18:45:38.505Z"
       }
     ]
+  }
+},
+{
+  "submission": {
+    "id": 33,
+    "name": "匿名用戶",
+    "message": "能不能一直这样唱下去....",
+    "submitted_at": "2026-12-16T15:12:48.303Z"
   }
 }
 
