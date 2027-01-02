@@ -51,7 +51,10 @@
 				<div class="title-row">
 					<h2>留言板</h2>
 				</div>
-				<p class="message-panel-intro">那年那月 我们发生了什么故事？</p>
+				<div class="message-intro-row">
+					<p class="message-panel-intro">那年那月 我们发生了什么故事？</p>
+					<button id="memoryOpenBtn" class="memory-open-btn" type="button" aria-haspopup="dialog" aria-controls="memoryModal">往年回忆</button>
+				</div>
 			</div>
 
 			<div id="messageList" class="message-list" aria-live="polite"></div>
@@ -59,6 +62,37 @@
 			<p id="emptyState" class="empty-state" hidden>暂时还没有留言。</p>
 		</section>
 	</main>
+
+	<dialog id="memoryModal" class="memory-modal" aria-labelledby="memoryYear">
+		<div class="memory-modal-shell">
+			<header class="memory-modal-header">
+				<div>
+					<p class="memory-kicker">我们的共同日记</p>
+					<h2 id="memoryYear" class="memory-year"></h2>
+				</div>
+				<div class="memory-modal-header-actions">
+					<label class="memory-year-picker" for="memoryYearSelect">
+						<span>翻看年份</span>
+						<select id="memoryYearSelect" aria-label="选择日记年份"></select>
+					</label>
+					<button id="closeMemoryModalBtn" class="close-modal" type="button" aria-label="关闭往年回忆">×</button>
+				</div>
+			</header>
+
+			<figure id="memoryPhotoWrap" class="memory-photo-wrap">
+				<img src="./icon/2026合照.png" alt="2026年合照" />
+				<figcaption>2026</figcaption>
+			</figure>
+
+			<article id="memoryEntry" class="memory-entry" aria-live="polite"></article>
+
+			<nav class="memory-pagination" aria-label="日记翻页">
+				<button id="memoryPrevBtn" class="memory-page-btn" type="button">← 上一页</button>
+				<p id="memoryPageCount" class="memory-page-count" aria-live="polite"></p>
+				<button id="memoryNextBtn" class="memory-page-btn" type="button">下一页 →</button>
+			</nav>
+		</div>
+	</dialog>
 
 	<button id="contactBubble" class="contact-bubble" type="button" aria-haspopup="dialog" aria-controls="contactModal">
     给我留言吧！

@@ -1,6 +1,16 @@
 const elements = {
   messageList: document.getElementById("messageList"),
   emptyState: document.getElementById("emptyState"),
+  memoryOpenBtn: document.getElementById("memoryOpenBtn"),
+  memoryModal: document.getElementById("memoryModal"),
+  closeMemoryModalBtn: document.getElementById("closeMemoryModalBtn"),
+  memoryYear: document.getElementById("memoryYear"),
+  memoryYearSelect: document.getElementById("memoryYearSelect"),
+  memoryPhotoWrap: document.getElementById("memoryPhotoWrap"),
+  memoryEntry: document.getElementById("memoryEntry"),
+  memoryPageCount: document.getElementById("memoryPageCount"),
+  memoryPrevBtn: document.getElementById("memoryPrevBtn"),
+  memoryNextBtn: document.getElementById("memoryNextBtn"),
   contactBubble: document.getElementById("contactBubble"),
   contactModal: document.getElementById("contactModal"),
   closeContactModalBtn: document.getElementById("closeContactModalBtn"),
@@ -14,6 +24,8 @@ const elements = {
 const STORAGE_KEYS = {
   contactName: "playlist__contactName"
 };
+
+const CURRENT_YEAR = new Date().getFullYear(); // 可改成固定年份，例如 2026。
 
 const EMAILJS_CONFIG = {
   publicKey: "ZViuSZnR2gTJ0gblY",
@@ -29,12 +41,19 @@ const state = {
   contactCooldownUntil: 0,
   commentSubmitting: false,
   commentCooldownUntil: 0,
-  emailJsReady: false
+  emailJsReady: false,
+  memoryEntries: [],
+  memoryYears: [],
+  memoryYear: "",
+  memoryIndex: 0
 };
 
 const dateTimeFormatter = new Intl.DateTimeFormat("zh-CN", {
   year: "numeric", month: "2-digit", day: "2-digit",
   hour: "2-digit", minute: "2-digit"
+});
+const diaryDayFormatter = new Intl.DateTimeFormat("zh-CN", {
+  month: "long", day: "numeric"
 });
 
 init().catch((error) => {
@@ -45,12 +64,171 @@ init().catch((error) => {
 async function init() {
   initEmailJs();
   bindContactEvents();
+  bindMemoryEvents();
 
   const messages = await fetchMessages();
   const normalized = normalizeMessages(messages);
   sortSubmissions(normalized);
 
-  renderMessages(normalized);
+  const currentYearMessages = normalized.filter(
+    (message) => getTimestampYear(message.timestamp) === String(CURRENT_YEAR)
+  );
+  renderMessages(currentYearMessages);
+  state.memoryEntries = buildMemoryEntries(normalized);
+  renderMemoryYears();
+  renderMemoryPage();
+}
+
+function bindMemoryEvents() {
+  if (!elements.memoryOpenBtn || !elements.memoryModal) return;
+
+  elements.memoryOpenBtn.addEventListener("click", openMemoryModal);
+  elements.closeMemoryModalBtn.addEventListener("click", () => {
+    elements.memoryModal.close();
+  });
+  elements.memoryPrevBtn.addEventListener("click", () => turnMemoryPage(-1));
+  elements.memoryNextBtn.addEventListener("click", () => turnMemoryPage(1));
+  elements.memoryYearSelect.addEventListener("change", () => {
+    state.memoryYear = elements.memoryYearSelect.value;
+    state.memoryIndex = 0;
+    renderMemoryPage();
+  });
+
+  elements.memoryModal.addEventListener("click", (event) => {
+    if (event.target === elements.memoryModal) elements.memoryModal.close();
+  });
+}
+
+function openMemoryModal() {
+  state.memoryIndex = 0;
+  renderMemoryPage();
+  elements.memoryModal.showModal();
+}
+
+function turnMemoryPage(direction) {
+  const yearPages = groupMemoryEntriesByDate(state.memoryEntries, state.memoryYear);
+  const nextIndex = state.memoryIndex + direction;
+  if (nextIndex < 0 || nextIndex >= yearPages.length) return;
+  state.memoryIndex = nextIndex;
+  renderMemoryPage(direction);
+}
+
+function renderMemoryYears() {
+  state.memoryYears = [...new Set(state.memoryEntries.map((entry) => entry.year))]
+    .sort((a, b) => Number(b) - Number(a));
+  elements.memoryYearSelect.replaceChildren();
+
+  if (!state.memoryYears.length) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "暂无回忆";
+    elements.memoryYearSelect.appendChild(option);
+    elements.memoryYearSelect.disabled = true;
+    state.memoryYear = "";
+    return;
+  }
+
+  state.memoryYears.forEach((year) => {
+    const option = document.createElement("option");
+    option.value = year;
+    option.textContent = `${year} 年`;
+    elements.memoryYearSelect.appendChild(option);
+  });
+
+  state.memoryYear = state.memoryYears[0];
+  elements.memoryYearSelect.value = state.memoryYear;
+  elements.memoryYearSelect.disabled = false;
+}
+
+function renderMemoryPage(direction = 0) {
+  const yearPages = groupMemoryEntriesByDate(state.memoryEntries, state.memoryYear);
+  const dayPage = yearPages[state.memoryIndex];
+  const year = state.memoryYear;
+
+  elements.memoryYear.textContent = year || "往年回忆";
+  elements.memoryPhotoWrap.hidden = year !== "2026";
+  elements.memoryPageCount.textContent = dayPage
+    ? `第 ${state.memoryIndex + 1} / ${yearPages.length} 页`
+    : "暂时还没有可展示的回忆";
+  elements.memoryPrevBtn.disabled = !dayPage || state.memoryIndex === 0;
+  elements.memoryNextBtn.disabled =
+    !dayPage || state.memoryIndex === yearPages.length - 1;
+
+  elements.memoryEntry.replaceChildren();
+  if (!dayPage) {
+    elements.memoryEntry.textContent = "等一段回忆被写下，再回来翻翻这本日记吧。";
+    return;
+  }
+
+  const page = document.createElement("div");
+  page.className = "memory-entry-sheet";
+  if (direction > 0) page.classList.add("memory-entry-sheet--next");
+  if (direction < 0) page.classList.add("memory-entry-sheet--previous");
+
+  const dayHeading = document.createElement("h3");
+  dayHeading.className = "memory-day-heading";
+  dayHeading.textContent = dayPage.label;
+  page.appendChild(dayHeading);
+
+  dayPage.entries.forEach((entry) => {
+    page.appendChild(createSubmissionCard(entry, {
+      diary: true,
+      comments: entry.comments,
+      showCommentForm: true
+    }));
+  });
+  elements.memoryEntry.appendChild(page);
+}
+
+function buildMemoryEntries(submissions) {
+  return submissions
+    .filter((submission) => {
+      const year = getTimestampYear(submission.timestamp);
+      return year && Number(year) < CURRENT_YEAR;
+    })
+    .map((submission) => ({
+      ...submission,
+      year: getTimestampYear(submission.timestamp),
+      dateKey: getTimestampDateKey(submission.timestamp),
+      comments: submission.comments.filter((comment) => {
+        const year = getTimestampYear(comment.timestamp);
+        return !year || Number(year) < CURRENT_YEAR;
+      })
+    }))
+    .sort((a, b) => compareByTime(a, b, "asc"));
+}
+
+function groupMemoryEntriesByDate(entries, year) {
+  const pagesByDate = new Map();
+  entries
+    .filter((entry) => entry.year === year)
+    .forEach((entry) => {
+      let page = pagesByDate.get(entry.dateKey);
+      if (!page) {
+        page = {
+          label: diaryDayFormatter.format(new Date(entry.timestamp)),
+          entries: []
+        };
+        pagesByDate.set(entry.dateKey, page);
+      }
+      page.entries.push(entry);
+    });
+
+  return [...pagesByDate.values()];
+}
+
+function getTimestampYear(timestamp) {
+  return timestamp === null ? "" : String(new Date(timestamp).getFullYear());
+}
+
+function getTimestampDateKey(timestamp) {
+  if (timestamp === null) return "";
+  const date = new Date(timestamp);
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
 }
 
 /* ============================================================
@@ -270,7 +448,7 @@ function sortSubmissions(list) {
 function renderMessages(list) {
   elements.messageList.innerHTML = "";
   if (!list.length) {
-    renderEmptyState("暂时还没有留言。");
+    renderEmptyState(`${CURRENT_YEAR} 年暂时还没有留言。`);
     return;
   }
   elements.emptyState.hidden = true;
@@ -280,11 +458,15 @@ function renderMessages(list) {
   elements.messageList.appendChild(fragment);
 }
 
-function createSubmissionCard(submission) {
+function createSubmissionCard(
+  submission,
+  { diary = false, comments = null, showCommentForm = true } = {}
+) {
   const article = document.createElement("article");
   article.className = "message-card";
+  if (diary) article.classList.add("memory-post-card");
   if (submission.pinned) article.classList.add("message-card--pinned");
-  if (submission.id !== null) article.id = `message-${submission.id}`;
+  if (!diary && submission.id !== null) article.id = `message-${submission.id}`;
 
   // header
   const header = document.createElement("header");
@@ -329,7 +511,7 @@ function createSubmissionCard(submission) {
   article.appendChild(body);
 
   // 右下角「评论」按钮
-  if (submission.id !== null) {
+  if (showCommentForm && submission.id !== null) {
     const actions = document.createElement("div");
     actions.className = "message-actions";
 
@@ -359,20 +541,25 @@ function createSubmissionCard(submission) {
   }
 
   // 已有评论
-  if (submission.comments.length) {
+  const visibleComments = comments ?? submission.comments.filter(
+    (comment) => getTimestampYear(comment.timestamp) === String(CURRENT_YEAR)
+  );
+  if (visibleComments.length) {
     const wrap = document.createElement("div");
     wrap.className = "message-children";
-    submission.comments.forEach((c) => wrap.appendChild(createCommentCard(c)));
+    visibleComments.forEach((comment) => {
+      wrap.appendChild(createCommentCard(comment, { diary }));
+    });
     article.appendChild(wrap);
   }
 
   return article;
 }
 
-function createCommentCard(comment) {
+function createCommentCard(comment, { diary = false } = {}) {
   const article = document.createElement("article");
   article.className = "message-card message-card--reply";
-  if (comment.id !== null) article.id = `comment-${comment.id}`;
+  if (!diary && comment.id !== null) article.id = `comment-${comment.id}`;
 
   const header = document.createElement("header");
   header.className = "message-card-header";

@@ -521,6 +521,35 @@ tbody td {
   line-height: 1.6;
 }
 
+.message-intro-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.memory-open-btn,
+.memory-page-btn {
+  border: 1px solid rgba(36, 104, 117, 0.24);
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--accent-2);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.memory-open-btn:hover,
+.memory-open-btn:focus-visible,
+.memory-page-btn:not(:disabled):hover,
+.memory-page-btn:not(:disabled):focus-visible {
+  transform: translateY(-1px);
+  background: var(--accent);
+  outline: none;
+}
+
 .message-list {
   display: grid;
   gap: 14px;
@@ -745,6 +774,201 @@ tbody td {
 
 .contact-modal::backdrop {
   background: rgba(16, 35, 40, 0.5);
+}
+
+.memory-modal {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid rgba(117, 92, 47, 0.22);
+  border-radius: 24px;
+  color: #45391f;
+  background: #f8f0d9;
+  box-shadow: 0 28px 80px rgba(16, 35, 40, 0.34);
+}
+
+.memory-modal::backdrop {
+  background: rgba(16, 35, 40, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.memory-modal-shell {
+  padding: clamp(18px, 4vw, 34px);
+  background:
+    radial-gradient(ellipse at 10% 0, rgba(255, 255, 255, 0.72), transparent 45%),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(117, 92, 47, 0.035) 32px),
+    #f8f0d9;
+}
+
+.memory-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.memory-modal-header-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.memory-year-picker {
+  display: grid;
+  gap: 4px;
+  color: #8a754a;
+  font-size: 0.78rem;
+}
+
+.memory-year-picker select {
+  min-width: 108px;
+  padding: 7px 10px;
+  border: 1px solid rgba(117, 92, 47, 0.26);
+  border-radius: 10px;
+  background: rgba(255, 253, 245, 0.9);
+  color: #5d4a24;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.memory-year-picker select:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.memory-kicker {
+  margin: 0 0 2px;
+  color: #8a754a;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+}
+
+.memory-year {
+  margin: 0;
+  color: #5d4a24;
+  font-family: "Space Grotesk", "Noto Sans SC", sans-serif;
+  font-size: clamp(2.2rem, 8vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.memory-photo-wrap {
+  margin: 0 auto 22px;
+  text-align: center;
+}
+
+.memory-photo-wrap img {
+  display: block;
+  width: min(100%, 580px);
+  max-height: 280px;
+  margin: 0 auto;
+  object-fit: cover;
+  border: 8px solid #fffdf5;
+  box-shadow: 0 10px 26px rgba(76, 57, 22, 0.2);
+  transform: rotate(-1deg);
+}
+
+.memory-photo-wrap figcaption {
+  margin-top: 10px;
+  color: #8a754a;
+  font-size: 0.84rem;
+}
+
+.memory-entry {
+  min-height: 190px;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid rgba(117, 92, 47, 0.2);
+  border-radius: 8px 18px 18px 8px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(96, 124, 121, 0.13) 32px),
+    rgba(255, 253, 245, 0.9);
+  box-shadow: 0 12px 28px rgba(76, 57, 22, 0.1);
+  line-height: 1.9;
+}
+
+.memory-entry-sheet {
+  display: grid;
+  gap: 12px;
+  transform-origin: left center;
+}
+
+.memory-day-heading {
+  margin: 0;
+  color: #5d4a24;
+  font-size: 1.1rem;
+}
+
+.memory-post-card {
+  border-color: rgba(117, 92, 47, 0.18);
+  background: rgba(255, 253, 245, 0.88);
+  box-shadow: none;
+}
+
+.memory-post-card .message-children {
+  margin-top: 14px;
+}
+
+.memory-post-card .message-card--reply {
+  border-color: rgba(117, 92, 47, 0.12);
+  background: rgba(117, 92, 47, 0.045);
+  box-shadow: none;
+}
+
+.memory-entry-sheet--next {
+  animation: memoryPageNext 360ms ease both;
+}
+
+.memory-entry-sheet--previous {
+  transform-origin: right center;
+  animation: memoryPagePrevious 360ms ease both;
+}
+
+.memory-pagination {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.memory-page-btn {
+  justify-self: start;
+  background: rgba(255, 253, 245, 0.82);
+}
+
+.memory-page-btn:last-child {
+  justify-self: end;
+}
+
+.memory-page-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.memory-page-count {
+  margin: 0;
+  color: #8a754a;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+@keyframes memoryPageNext {
+  from { opacity: 0.25; transform: perspective(800px) rotateY(-9deg) translateX(10px); }
+  to { opacity: 1; transform: perspective(800px) rotateY(0) translateX(0); }
+}
+
+@keyframes memoryPagePrevious {
+  from { opacity: 0.25; transform: perspective(800px) rotateY(9deg) translateX(-10px); }
+  to { opacity: 1; transform: perspective(800px) rotateY(0) translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-entry-sheet--next,
+  .memory-entry-sheet--previous {
+    animation: none;
+  }
 }
 
 .contact-form {
@@ -1054,9 +1278,33 @@ tbody td {
     flex-direction: column;
   }
 
+  .message-intro-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .message-time {
     text-align: left;
     white-space: normal;
+  }
+
+  .memory-modal-header {
+    flex-direction: column;
+  }
+
+  .memory-modal-header-actions {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .memory-pagination {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .memory-page-count {
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 
   .contact-bubble {
